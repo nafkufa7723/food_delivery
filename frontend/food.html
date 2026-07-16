@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M4H — Food Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div id="app">
+
+<!-- ── NAV ── -->
+<nav id="main-nav">
+  <div class="nav-logo" onclick="showPage('home')">M4H<span> Delivery</span></div>
+  <div class="nav-search">
+    <svg class="nav-search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search restaurants or dishes…" id="nav-search-input" oninput="handleSearch(this.value)">
+    <button class="btn" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); padding:4px; background:none; border:none; cursor:pointer" onclick="startVoiceSearch()" title="Voice Search">🎤</button>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-ghost" onclick="showPage('home')" id="nav-home-btn">Home</button>
+    <button class="btn btn-ghost" onclick="showPage('orders')" id="nav-orders-btn" style="display:none">My Orders</button>
+    <button class="btn btn-ghost" onclick="showPage('admin')" id="nav-admin-btn" style="display:none">Dashboard</button>
+    <button class="btn cart-btn btn-ghost" onclick="showPage('cart')" id="cart-nav-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Cart
+      <span class="cart-badge" id="cart-badge">0</span>
+    </button>
+    <button class="btn btn-ghost" onclick="showPage('login')" id="nav-login-btn">Login</button>
+    <button class="btn btn-accent" onclick="showPage('profile')" id="nav-profile-btn" style="display:none">👤 Profile</button>
+  </div>
+</nav>
+
+<!-- ────────────────────────────────────────── PAGE: HOME ── -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-tag">🚀 Now delivering in 30 minutes or less</div>
+    <h1>Your favourite food,<br><em>delivered fast</em></h1>
+    <p>Order from hundreds of restaurants. Fresh, hot, and right to your door.</p>
+    <div class="hero-actions">
+      <button class="btn btn-accent" onclick="showPage('restaurants')" style="padding:14px 28px;font-size:16px">Order Now</button>
+      <button class="btn btn-ghost" onclick="showPage('register')" style="padding:14px 28px;font-size:16px">Sign Up Free</button>
+    </div>
+    <div class="search-bar">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Enter your delivery address…" id="hero-search">
+      <button class="btn btn-accent" onclick="showPage('restaurants')">Find Food</button>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Browse by Category</div>
+    </div>
+    <div class="categories" id="home-categories">
+      <div class="cat-chip active" onclick="filterCategory('all',this)">🍽️ All</div>
+      <div class="cat-chip" onclick="filterCategory('pizza',this)">
+        <img src="images(7).jpeg" alt="Pizza" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Pizza</div>
+      <div class="cat-chip" onclick="filterCategory('burger',this)">
+        <img src="images(8).jpeg" alt="Burger" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Burgers</div>
+      <div class="cat-chip" onclick="filterCategory('sushi',this)">
+        <img src="images%20(1).jpeg" alt="Sushi" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Sushi</div>
+      <div class="cat-chip" onclick="filterCategory('tacos',this)">
+        <img src="images%20(2).jpeg" alt="Tacos" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Tacos</div>
+      <div class="cat-chip" onclick="filterCategory('pasta',this)">
+        <img src="images%20(6).jpeg" alt="Pasta" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Pasta</div>
+      <div class="cat-chip" onclick="filterCategory('salad',this)">
+        <img src="images%20(4).jpeg" alt="Salad" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Salads</div>
+      <div class="cat-chip" onclick="filterCategory('drinks',this)">
+        <img src="drinking.jpeg" alt="Drinks" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Drinks</div>
+     
+    </div>
+  </div>
+
+  <!-- Featured Restaurants -->
+  <div class="section" style="padding-top:0">
+    <div class="section-header">
+      <div class="section-title">Featured Restaurants</div>
+      <button class="see-all" onclick="showPage('restaurants')">See all →</button>
+    </div>
+    <div class="grid-3" id="featured-grid"></div>
+  </div>
+
+  <!-- Popular Near You -->
+  <div class="section" style="padding-top:0">
+    <div class="section-header">
+      <div class="section-title">Popular Near You</div>
+      <button class="see-all" onclick="showPage('restaurants')">See all →</button>
+    </div>
+    <div class="grid-3" id="popular-grid"></div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Quick<span>Bite</span></div>
+        <p class="footer-desc">Fast, fresh food delivery from your favourite local restaurants.</p>
+      </div>
+      <div>
+        <div class="footer-title">Company</div>
+        <div class="footer-links">
+          <a>About Us</a><a>Careers</a><a>Blog</a><a>Press</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-title">For Restaurants</div>
+        <div class="footer-links">
+          <a onclick="showPage('admin')">Partner with Us</a><a>Restaurant Dashboard</a><a>Growth Tools</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-title">Support</div>
+        <div class="footer-links">
+          <a>Help Centre</a><a>Contact Us</a><a>Privacy Policy</a><a>Terms</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 QuickBite. Built with PHP, MySQL & ❤️</div>
+  </footer>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: RESTAURANTS ── -->
+<div class="page" id="page-restaurants">
+  <div class="page-header">
+    <h2>All Restaurants</h2>
+    <div class="categories" id="rest-categories" style="margin-bottom:20px">
+      <div class="cat-chip active" onclick="filterRestaurants('all',this)">🍽️ All</div>
+      <div class="cat-chip" onclick="filterRestaurants('pizza',this)">
+        <img src="images(7).jpeg" alt="Pizza" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Pizza</div>
+      <div class="cat-chip" onclick="filterRestaurants('burger',this)">
+        <img src="images(8).jpeg" alt="Burger" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Burgers</div>
+      <div class="cat-chip" onclick="filterRestaurants('sushi',this)">
+        <img src="images%20(1).jpeg" alt="Sushi" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Sushi</div>
+      <div class="cat-chip" onclick="filterRestaurants('tacos',this)">
+        <img src="images%20(2).jpeg" alt="Tacos" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Tacos</div>
+      <div class="cat-chip" onclick="filterRestaurants('pasta',this)">
+        <img src="images%20(6).jpeg" alt="Pasta" style="width:16px;height:16px;border-radius:3px;margin-right:4px">Pasta</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="grid-3" id="all-restaurants-grid"></div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: MENU ── -->
+<div class="page" id="page-menu">
+  <div class="menu-hero" id="menu-hero-section">
+    <div class="menu-hero-img" id="menu-hero-emoji"></div>
+    <div class="menu-hero-info">
+      <button class="back-btn" onclick="showPage('restaurants')">← Back to restaurants</button>
+      <div class="menu-hero-name" id="menu-hero-name"></div>
+      <div class="menu-hero-meta" id="menu-hero-meta"></div>
+      <div id="menu-hero-tags"></div>
+    </div>
+  </div>
+  <div class="menu-content">
+    <div id="menu-items-section"></div>
+    <div>
+      <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-title">🛒 Your Order</div>
+        <div id="cart-sidebar-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: CART ── -->
+<div class="page" id="page-cart">
+  <div class="page-header"><h2>Your Cart</h2></div>
+  <div class="section">
+    <div id="cart-page-content"></div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: CHECKOUT ── -->
+<div class="page" id="page-checkout">
+  <div class="page-header"><h2>Checkout</h2></div>
+  <div class="checkout-layout">
+    <div>
+      <div class="form-section">
+        <div class="form-section-title">📍 Delivery Address</div>
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" placeholder="Amara Bekele" id="co-name"></div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" placeholder="+251 9XX XXX XXX" id="co-phone"></div>
+        <div class="form-group"><label class="form-label">Street Address</label><input class="form-input" placeholder="Bole Road, House 123" id="co-address"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">City</label><input class="form-input" placeholder="Addis Ababa" id="co-city"></div>
+          <div class="form-group"><label class="form-label">Kebele / Area</label><input class="form-input" placeholder="Bole" id="co-area"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Delivery Instructions (optional)</label><input class="form-input" placeholder="Ring the bell twice…"></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">💳 Payment Method</div>
+        <div class="payment-option selected" onclick="selectPayment(this,'cash')">
+          <input type="radio" name="payment" value="cash" checked> <span>💵 Cash on Delivery</span>
+        </div>
+        <div class="payment-option" onclick="selectPayment(this,'card')">
+          <input type="radio" name="payment" value="card"> <span>💳 Credit / Debit Card</span>
+        </div>
+        <div class="payment-option" onclick="selectPayment(this,'telebirr')">
+          <input type="radio" name="payment" value="telebirr"> <span>📱 TeleBirr</span>
+        </div>
+        <div class="payment-option" onclick="selectPayment(this,'cbe')">
+          <input type="radio" name="payment" value="cbe"> <span>🏦 CBE Birr</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cart-sidebar">
+        <div class="cart-title">📋 Order Summary</div>
+        <div id="checkout-summary"></div>
+        <div class="cart-total" id="checkout-total"></div>
+        <button class="btn btn-accent checkout-btn" onclick="placeOrder()">Place Order →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: TRACKER ── -->
+<div class="page" id="page-tracker">
+  <div class="tracker-page">
+    <div class="tracker-order-id" id="tracker-order-id">Order #QB-0000</div>
+    <div class="tracker-header">Track your order 🛵</div>
+    <div class="tracker-payment-info" id="tracker-payment-info"></div>
+    <div class="tracker-route-info" id="tracker-route-info"></div>
+    <div class="tracker-map">
+      <div class="tracker-map-bg"></div>
+      <div class="tracker-driver">🛵</div>
+    </div>
+    <div class="tracker-steps" id="tracker-steps"></div>
+    <div style="margin-top:32px;text-align:center">
+      <button class="btn btn-outline" onclick="showPage('home')">Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: LOGIN ── -->
+<div class="page" id="page-login">
+  <div class="auth-page">
+    <div class="auth-box">
+      <div class="auth-title">Welcome back 👋</div>
+      <div class="auth-sub">Sign in to your QuickBite account</div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="you@example.com" id="login-email"></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" placeholder="••••••••" id="login-pass"></div>
+      <div class="auth-extra">
+        <input type="checkbox" id="login-remember">
+        <label for="login-remember">Remember me</label>
+      </div>
+      <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;margin-top:8px" onclick="doLogin()">Sign In</button>
+      <div class="auth-divider">or continue with</div>
+      <div style="display:flex; justify-content:center; margin-bottom:12px">
+        <div id="g_id_onload"
+             data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+             data-callback="handleGoogleLogin"
+             data-auto_prompt="false">
+        </div>
+        <div class="g_id_signin"
+             data-type="standard"
+             data-size="large"
+             data-theme="outline"
+             data-text="sign_in_with"
+             data-shape="rectangular"
+             data-logo_alignment="left">
+        </div>
+      </div>
+      <div class="auth-divider">or</div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;padding:12px" onclick="doAdminLogin()">🔧 Login as Restaurant Admin</button>
+      <div class="auth-switch">Don't have an account? <a onclick="showPage('register')">Sign up</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: REGISTER ── -->
+<div class="page" id="page-register">
+  <div class="auth-page">
+    <div class="auth-box">
+      <div class="auth-title">Create account 🍔</div>
+      <div class="auth-sub">Join thousands ordering with QuickBite</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">First Name</label><input class="form-input" placeholder="Amara" id="reg-first"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" placeholder="Bekele" id="reg-last"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="you@example.com" id="reg-email"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" placeholder="+251 9XX XXX XXX" id="reg-phone"></div>
+      <div class="form-group">
+        <label class="form-label">Password</label><input class="form-input" type="password" placeholder="••••••••" id="reg-pass" onkeyup="updatePasswordStrengthMeter(this.value)">
+        <div class="password-strength-meter"><div class="password-strength-bar" id="password-strength-bar"></div></div>
+        <div class="password-strength-text" id="password-strength-text"></div>
+      </div>
+      <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;margin-top:8px" onclick="doRegister()">Create Account</button>
+      <div class="auth-switch">Already have an account? <a onclick="showPage('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: PROFILE ── -->
+<div class="page" id="page-profile">
+  <div class="profile-layout">
+    <div class="profile-sidebar">
+      <div class="profile-avatar" id="profile-avatar">A</div>
+      <div class="profile-name" id="profile-name">Amara Bekele</div>
+      <div class="profile-email" id="profile-email">amara@example.com</div>
+      <div class="divider"></div>
+      <div class="profile-menu">
+        <div class="profile-menu-item active" onclick="showProfileTab('orders',this)">📦 My Orders</div>
+        <div class="profile-menu-item" onclick="showProfileTab('details',this)">👤 Account Details</div>
+        <div class="profile-menu-item" onclick="showProfileTab('addresses',this)">📍 Addresses</div>
+        <div class="profile-menu-item" onclick="showProfileTab('social',this)">🔗 Linked Accounts</div>
+        <div class="profile-menu-item" onclick="showProfileTab('security',this)">🛡️ Security Log</div>
+        <div class="profile-menu-item" onclick="doLogout()" style="margin-top:20px;color:var(--red)">🚪 Logout</div>
+      </div>
+    </div>
+    <div id="profile-content"></div>
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: ORDERS (my orders) ── -->
+<div class="page" id="page-orders">
+  <div class="page-header"><h2>My Orders</h2></div>
+  <div class="section" id="orders-list"></div>
+</div>
+
+<!-- ────────────────────────────────────────── PAGE: ADMIN ── -->
+<div class="page" id="page-admin">
+  <div class="admin-layout">
+    <div class="admin-sidebar">
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--accent);margin-bottom:24px;padding:0 8px">QuickBite<br><span style="color:var(--muted);font-size:12px;font-weight:400">Restaurant Admin</span></div>
+      <div class="admin-sidebar-title">Main</div>
+      <div class="admin-nav-item active" onclick="showAdminTab('dashboard',this)">📊 Dashboard</div>
+      <div class="admin-nav-item" onclick="showAdminTab('orders',this)">📦 Orders</div>
+      <div class="admin-nav-item" onclick="showAdminTab('restaurants',this)">🏠 Restaurants</div>
+      <div class="admin-nav-item" onclick="showAdminTab('menu',this)">🍽️ Menu</div>
+      <div class="admin-nav-item" onclick="showAdminTab('drivers',this)">🛵 Drivers</div>
+      <div class="admin-nav-item" onclick="showAdminTab('analytics',this)">📈 Analytics</div>
+      <div style="margin-top:auto;padding-top:40px">
+        <div class="admin-nav-item" onclick="doLogout()" style="color:var(--red)">🚪 Logout</div>
+        <div class="admin-nav-item" onclick="showPage('home')">🏠 Back to App</div>
+      </div>
+    </div>
+    <div class="admin-content" id="admin-content"></div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- REVIEW MODAL -->
+<div id="review-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); align-items:center; justify-content:center; z-index:2000; padding:20px">
+  <div class="auth-box" style="max-width:400px; width:100%">
+    <div class="auth-title">Rate your Order ⭐</div>
+    <div class="auth-sub">How was your experience with this restaurant?</div>
+    <div class="rating-input" style="display:flex; gap:10px; font-size:32px; justify-content:center; margin:20px 0; cursor:pointer">
+      <span onclick="setRating(1)">⭐</span>
+      <span onclick="setRating(2)">⭐</span>
+      <span onclick="setRating(3)">⭐</span>
+      <span onclick="setRating(4)">⭐</span>
+      <span onclick="setRating(5)">⭐</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Your Feedback</label>
+      <textarea class="form-input" id="review-comment" style="height:100px; resize:none" placeholder="Share your thoughts..."></textarea>
+    </div>
+    <button class="btn btn-accent" style="width:100%; padding:14px" onclick="submitReview()">Submit Review</button>
+    <button class="btn btn-ghost" style="width:100%; margin-top:8px" onclick="closeReviewModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ITEM DETAIL MODAL -->
+<div id="item-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); align-items:center; justify-content:center; z-index:2000; padding:20px; backdrop-filter: blur(8px);">
+  <div class="auth-box" style="max-width:500px; width:100%; padding:0; overflow:hidden; border:none; box-shadow:0 20px 40px rgba(0,0,0,0.4)">
+    <div id="item-modal-image" style="height:280px; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:100px; position:relative; overflow:hidden"></div>
+    <div style="padding:28px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px">
+        <h2 id="item-modal-name" style="font-size:24px; font-weight:800; letter-spacing:-0.5px"></h2>
+        <div id="item-modal-price" style="font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:var(--accent)"></div>
+      </div>
+      <p id="item-modal-desc" style="color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:24px"></p>
+      
+      <div style="background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:28px">
+        <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--muted); margin-bottom:16px; letter-spacing:1px; display:flex; align-items:center; gap:8px">
+          <span style="display:inline-block; width:12px; height:2px; background:var(--accent)"></span>
+          Nutritional Facts
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; text-align:center;">
+          <div style="display:flex; flex-direction:column; gap:4px"><span id="nutri-cal" style="font-weight:700; font-size:18px"></span><span style="font-size:10px; color:var(--muted); text-transform:uppercase">kcal</span></div>
+          <div style="display:flex; flex-direction:column; gap:4px"><span id="nutri-pro" style="font-weight:700; font-size:18px"></span><span style="font-size:10px; color:var(--muted); text-transform:uppercase">protein</span></div>
+          <div style="display:flex; flex-direction:column; gap:4px"><span id="nutri-carb" style="font-weight:700; font-size:18px"></span><span style="font-size:10px; color:var(--muted); text-transform:uppercase">carbs</span></div>
+          <div style="display:flex; flex-direction:column; gap:4px"><span id="nutri-fat" style="font-weight:700; font-size:18px"></span><span style="font-size:10px; color:var(--muted); text-transform:uppercase">fat</span></div>
+        </div>
+      </div>
+      
+      <div class="form-group" style="margin-bottom: 24px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+          <label class="form-label" style="margin-bottom:0">Special Instructions</label>
+          <span id="instructions-counter" style="font-size:11px; color:var(--muted)">0 / 200</span>
+        </div>
+        <textarea id="item-modal-instructions" class="form-input" style="height:80px; resize:none" maxlength="200" oninput="updateInstructionsCounter(this)" placeholder="e.g. No onions, extra spicy..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:12px">
+        <button class="btn btn-ghost" style="flex:1; justify-content:center" onclick="closeItemModal()">Cancel</button>
+        <button class="btn btn-accent" id="item-modal-add-btn" style="flex:2; justify-content:center; padding:14px; font-size:16px">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

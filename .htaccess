@@ -1,0 +1,8 @@
+RewriteEngine On
+RewriteBase /food-delivery/
+
+# Route all API requests to backend
+RewriteRule ^backend/(.*)$ backend/$1 [L,QSA]
+
+# Serve index.php for frontend routes
+RewriteRule ^$ frontend/index.php [L]
